@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-label="Illustration of a child's linen shirt and trousers">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9DFCF"/><stop offset="1" stop-color="#D3C2A8"/></linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF7EF"/><stop offset="1" stop-color="#EBE1D0"/></linearGradient>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6M3 0v6" stroke="#B9A588" stroke-width=".5" opacity=".35"/></pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="10" dy="18" stdDeviation="16" flood-color="#5B4630" flood-opacity=".28"/></filter>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <path id="t" d="M322 640h256l34 400c-38 12-82 12-116 0l-40-268h-12l-40 268c-34 12-78 12-116 0z" fill="url(#cloth)"/>
+    <path d="M322 640h256l34 400c-38 12-82 12-116 0l-40-268h-12l-40 268c-34 12-78 12-116 0z" fill="url(#weave)"/>
+  </g>
+  <g filter="url(#soft)">
+    <path d="M372 170c44 30 112 30 156 0l92 40 92 236-84 36-40-98 8 306c-94 26-198 26-292 0l8-306-40 98-84-36 92-236z" fill="url(#cloth)"/>
+    <path d="M372 170c44 30 112 30 156 0l92 40 92 236-84 36-40-98 8 306c-94 26-198 26-292 0l8-306-40 98-84-36 92-236z" fill="url(#weave)"/>
+  </g>
+  <g fill="none" stroke="#B49C78" stroke-width="2.5" stroke-linecap="round">
+    <path d="M372 170c44 30 112 30 156 0M366 184c48 32 120 32 168 0"/>
+    <path d="M438 206v190M462 206v190M438 396h24"/>
+    <path d="M312 384l-10-120M588 384l10-120" opacity=".6"/>
+    <path d="M196 440l82 34M704 440l-82 34" opacity=".7"/>
+    <path d="M318 664h264" stroke-dasharray="7 7"/>
+    <path d="M294 1020c34 8 72 8 104 0M502 1020c34 8 72 8 104 0" opacity=".7"/>
+  </g>
+  <g fill="#B08D57"><circle cx="450" cy="244" r="6"/><circle cx="450" cy="300" r="6"/><circle cx="450" cy="356" r="6"/></g>
+</svg>

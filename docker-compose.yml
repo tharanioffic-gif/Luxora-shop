@@ -1,0 +1,56 @@
+# Local development with PostgreSQL. The shop opens on http://localhost:8080
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
+      POSTGRES_DB: luxora
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - luxora_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env # optional: put your API keys here
+        required: false
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/luxora
+      FRONTEND_URL: http://localhost:8080
+      PUBLIC_API_URL: http://localhost:8080
+      BACKEND_CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      CLIENT_IP_HEADER: X-Real-IP
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - luxora_uploads:/app/uploads
+      - luxora_private_uploads:/app/private_uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  luxora_pg_data:
+  luxora_uploads:
+  luxora_private_uploads:

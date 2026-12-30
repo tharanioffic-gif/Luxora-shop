@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-ivory font-sans text-obsidian antialiased;
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-gold/30;
+  }
+
+  :focus-visible {
+    outline: 2px solid #7d5f26;
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: #d0b47c;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[3rem] items-center justify-center gap-2 px-7 py-3 text-center text-sm font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-luxury {
+    @apply btn bg-obsidian text-ivory hover:bg-gold-dark;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold text-obsidian hover:bg-gold-soft;
+  }
+
+  .btn-outline-luxury {
+    @apply btn border border-obsidian/70 text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-ivory;
+  }
+
+  .btn-small {
+    @apply min-h-[2.5rem] px-4 py-2 text-[13px];
+  }
+
+  .input-luxury {
+    @apply w-full border border-sand bg-white px-4 py-3 text-[15px] text-obsidian transition-colors placeholder:text-taupe/70 hover:border-taupe focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian;
+  }
+
+  /* An underline that withdraws on hover. */
+  .link-line {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.5s;
+  }
+
+  .link-line:hover {
+    background-size: 0 1px;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10;
+  }
+
+  .chip {
+    @apply inline-flex min-h-[2.5rem] items-center gap-2 border border-sand px-4 py-1.5 text-sm transition-colors hover:border-obsidian;
+  }
+
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"],
+  .chip[aria-selected="true"] {
+    @apply border-obsidian bg-obsidian text-ivory;
+  }
+
+  .shimmer {
+    background: linear-gradient(100deg, #ebe2d3 30%, #f5efe4 50%, #ebe2d3 70%) 0 0 / 300% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@layer utilities {
+  .scroll-row {
+    scrollbar-width: none;
+  }
+
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
