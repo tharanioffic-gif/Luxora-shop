@@ -16,7 +16,6 @@ from app.api.routes.reviews import recompute_product_rating
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password, utcnow
-from app.demo_catalogue import rows as extra_rows
 from app.models.catalog import Category, Collection, Inventory, Product, ProductImage, ProductVariant, SizeChart
 from app.models.commerce import Cart, CartItem, Coupon, CouponUsage, Order, OrderItem, Payment, ReturnRequest, Wishlist
 from app.models.community import CommunityComment, CommunityPost, Notification, NotificationPreference, PostLike
@@ -233,60 +232,34 @@ def _seed_catalogue(db: Session) -> list[Product]:
 
     products = []
     for index, row in enumerate(CATALOGUE):
-        limited = row[3] == "noir"
-        products.append(_add_product(
-            db, row, categories, collections, charts, now - timedelta(days=200 - index * 8, minutes=index),
-            stock=lambda size, index=index, limited=limited: 8 if limited else 3 if size == "M" and index % 7 == 0 else 24,
+        sku, name, category, collection, gender, slot, price, sale, colours, sizes, images, occasions, styles, description, fabric = row
+        chart_key = (gender, "ethnic" if category == "ethnic-wear" else slot)
+        limited = collection == "noir"
+        product = Product(
+            sku=f"LUX-{sku}", name=name, slug=_slug(name), category_id=categories[category].id, collection_id=collections[collection].id,
+            size_chart_id=charts[SIZE_CHARTS[chart_key][0]].id if chart_key in SIZE_CHARTS else None,
+            gender=gender, price=Decimal(price), discount_price=Decimal(sale) if sale else None,
+            gst_rate=Decimal("0.03") if "Cuff" in name else Decimal("0.18") if name.endswith(("Bag", "Handbag", "Sunglasses")) else None,
+            description=description, fabric_details=fabric,
+            care_instructions="Wipe with a soft, dry cloth and store in the pouch provided." if slot == "accessory" and "Scarf" not in name
+            else "Machine wash cold, inside out. Dry in shade." if "cotton" in fabric.lower() or "linen" in fabric.lower()
+            else "Dry clean recommended. Steam gently on low heat.",
+            occasions=occasions.split(), style_tags=styles.split(), outfit_slot=slot,
             is_featured=index in (0, 2, 3, 4, 14, 15), is_limited_edition=limited, is_new_arrival=index in (7, 9, 11, 17, 18, 20, 21, 1),
-        ))
+            created_at=now - timedelta(days=200 - index * 8, minutes=index),
+        )
+        db.add(product)
+        db.flush()
+        for order, image in enumerate(images):
+            db.add(ProductImage(product_id=product.id, url=f"/images/{image if '.' in image else image + '.webp'}", alt_text=name, is_primary=order == 0, sort_order=order))
+        for colour, hex_code in colours:
+            for size in sizes:
+                variant = ProductVariant(product_id=product.id, sku=f"LUX-{sku}-{size.replace(' ', '')}-{_slug(colour)}".upper(), size=size, color=colour, color_hex=hex_code)
+                variant.inventory = Inventory(quantity=8 if limited else 3 if size == "M" and index % 7 == 0 else 24, low_stock_threshold=5)
+                db.add(variant)
+        products.append(product)
     db.flush()
     return products
-
-
-def _add_product(db: Session, row: tuple, categories: dict, collections: dict, charts: dict, created_at: datetime, stock, **flags) -> Product:
-    sku, name, category, collection, gender, slot, price, sale, colours, sizes, images, occasions, styles, description, fabric = row
-    chart = charts.get(SIZE_CHARTS.get((gender, "ethnic" if category == "ethnic-wear" else slot), [None])[0])
-    product = Product(
-        sku=f"LUX-{sku}", name=name, slug=_slug(name), category_id=categories[category].id,
-        collection_id=collections[collection].id if collection in collections else None, size_chart_id=chart.id if chart else None,
-        gender=gender, price=Decimal(price), discount_price=Decimal(sale) if sale else None,
-        gst_rate=Decimal("0.03") if "Cuff" in name else Decimal("0.18") if name.endswith(("Bag", "Handbag", "Sunglasses")) else None,
-        description=description, fabric_details=fabric,
-        care_instructions="Wipe with a soft, dry cloth and store in the pouch provided." if slot == "accessory" and "Scarf" not in name
-        else "Machine wash cold, inside out. Dry in shade." if "cotton" in fabric.lower() or "linen" in fabric.lower()
-        else "Dry clean recommended. Steam gently on low heat.",
-        occasions=occasions.split(), style_tags=styles.split(), outfit_slot=slot, created_at=created_at, **flags,
-    )
-    db.add(product)
-    db.flush()
-    for order, image in enumerate(images):
-        db.add(ProductImage(product_id=product.id, url=f"/images/{image if '.' in image else image + '.webp'}", alt_text=name, is_primary=order == 0, sort_order=order))
-    for colour, hex_code in colours:
-        for size in sizes:
-            variant = ProductVariant(product_id=product.id, sku=f"LUX-{sku}-{size.replace(' ', '')}-{_slug(colour)}".upper(), size=size, color=colour, color_hex=hex_code)
-            variant.inventory = Inventory(quantity=stock(size), low_stock_threshold=5)
-            db.add(variant)
-    return product
-
-
-def seed_extra_catalogue(db: Session) -> int:
-    """Fill out a demonstration shop. Keyed on the demo products themselves, not on SEED_DEMO_DATA, so an
-    existing demonstration gets them after it moves to production mode and a real shop never does."""
-    skus = {sku for (sku,) in db.query(Product.sku)}
-    extra = extra_rows()
-    if f"LUX-{CATALOGUE[0][0]}" not in skus or any(f"LUX-{row[0]}" in skus for row in extra):
-        return 0
-    slugs = {slug for (slug,) in db.query(Product.slug)}
-    categories = {c.slug: c for c in db.query(Category)}
-    by_slug = {c.slug: c for c in db.query(Collection)}
-    collections = {key: by_slug[slug] for key, slug in (("essentials", "atelier-essentials"), ("evening", "solstice-evening"), ("festive", "festive-edit")) if slug in by_slug}
-    charts = {c.name: c for c in db.query(SizeChart)}
-    # An administrator may have removed a category or used one of these names. Skip those products.
-    wanted = [row for row in extra if row[2] in categories and _slug(row[1]) not in slugs]
-    for index, row in enumerate(wanted):
-        _add_product(db, row, categories, collections, charts, utcnow() - timedelta(days=205 + index), stock=lambda size: 24)
-    db.flush()
-    return len(wanted)
 
 
 def _demo_order(db: Session, number: int, user: User, address: Address, picks: list[tuple[Product, ProductVariant, int]], placed: datetime, status: str, coupon: str | None) -> Order:
@@ -445,7 +418,6 @@ def seed_database(db: Session) -> None:
     seed_core(db)
     if settings.seed_demo_data and not db.query(func.count(Product.id)).scalar():
         seed_demo(db)
-    seed_extra_catalogue(db)
     db.commit()
 
 
