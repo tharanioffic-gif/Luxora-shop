@@ -98,7 +98,7 @@ export const ShopPage: React.FC = () => {
         <button onClick={() => setFiltersOpen(true)} className="flex min-h-[2.75rem] items-center gap-2 text-[15px] hover:text-gold-dark">
           <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} /> Filter{active.length > 0 && ` (${active.length})`}
         </button>
-        <p className="text-[15px] text-taupe max-sm:hidden" role="status">
+        <p className="sr-only" role="status">
           {data && plural(data.total, "piece")}
         </p>
         <div className="flex items-center gap-1">
@@ -229,7 +229,7 @@ export const ShopPage: React.FC = () => {
             Clear all
           </button>
           <button onClick={() => setFiltersOpen(false)} className="btn-luxury flex-1">
-            Show {data ? plural(data.total, "piece") : "pieces"}
+            Show pieces
           </button>
         </div>
       </Modal>
