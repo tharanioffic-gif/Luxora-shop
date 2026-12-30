@@ -19,7 +19,7 @@ from app.core.logging import configure_logging
 from app.core.security import client_ip, ensure_upload_dir, rate_limiter
 import app.models  # noqa: F401
 from app.seed import seed_database
-from app.services.jobs import maintenance_loop
+from app.services.jobs import keep_awake_loop, maintenance_loop, note_request
 
 configure_logging()
 logger = logging.getLogger("luxora.api")
@@ -38,10 +38,14 @@ async def lifespan(app: FastAPI):
         command.upgrade(alembic_config, "head")
         with SessionLocal() as db:
             seed_database(db)
-    jobs = asyncio.create_task(maintenance_loop()) if settings.RUN_BACKGROUND_JOBS else None
+    jobs = []
+    if settings.RUN_BACKGROUND_JOBS:
+        jobs.append(asyncio.create_task(maintenance_loop()))
+        if settings.KEEP_AWAKE and settings.RENDER_EXTERNAL_URL:
+            jobs.append(asyncio.create_task(keep_awake_loop(settings.RENDER_EXTERNAL_URL)))
     yield
-    if jobs:
-        jobs.cancel()
+    for job in jobs:
+        job.cancel()
 
 
 app = FastAPI(
@@ -57,6 +61,8 @@ app = FastAPI(
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
     start = time.monotonic()
+    if request.url.path.startswith("/api/"):
+        note_request()
     # Razorpay sends webhooks in bursts from few addresses; they are authenticated by signature instead.
     if request.url.path.startswith("/api/") and not request.url.path.endswith("/razorpay/webhook"):
         try:
@@ -92,6 +98,12 @@ upload_dir = ensure_upload_dir()
 app.mount("/uploads", StaticFiles(directory=str(upload_dir)), name="uploads")
 
 app.include_router(api_router)
+
+
+@app.get("/ping", tags=["Health"])
+def ping():
+    """Is the process up? Unlike /health this never wakes the database, so it is the one to call on a timer."""
+    return {"status": "ok"}
 
 
 @app.get("/health", tags=["Health"])

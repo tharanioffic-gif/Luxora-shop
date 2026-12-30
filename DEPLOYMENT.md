@@ -32,6 +32,8 @@ Each start runs `alembic upgrade head` and `python -m app.seed` first. The seed 
 
 Keep one instance. Rate limits and the job that cancels unpaid orders, announces drops and gives birthday points run inside the process. That job also stops while a free service is asleep, so use a paid plan for a real shop.
 
+A free Render service sleeps after 15 minutes without a visitor. To avoid that wait, the API calls its own `/ping` every 10 minutes when it runs on Render. Set `KEEP_AWAKE=false` to switch this off. It uses almost all of the 750 free hours a workspace gets each month, so run only one free service there. If you add an outside uptime monitor, point it at `/ping`, not `/health`: `/health` wakes the database, and a free Neon database that never sleeps runs out of its monthly allowance.
+
 ## 3. Vercel: the shop
 
 1. Import the repository and set **Root Directory** to `frontend`. Vercel recognises Vite.

@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     # Demo catalogue, customers and orders. Always off in production unless set explicitly.
     SEED_DEMO_DATA: bool | None = None
     RUN_BACKGROUND_JOBS: bool = True
+    # Render puts a free service to sleep after 15 quiet minutes. On Render, which sets RENDER_EXTERNAL_URL
+    # itself, the API calls its own public address every 10 minutes so that visitors never wait for it to wake.
+    KEEP_AWAKE: bool = True
+    RENDER_EXTERNAL_URL: str = ""
 
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
