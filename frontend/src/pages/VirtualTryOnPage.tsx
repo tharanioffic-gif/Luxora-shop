@@ -84,7 +84,7 @@ const NewJob: React.FC<{ onCreated: (job: Job) => void }> = ({ onCreated }) => {
   const [params] = useSearchParams();
   const { showToast } = useToast();
   const { busy, run } = useAction();
-  const { data } = useApi<{ items: Product[] }>("/catalog/products?in_stock=true&sort=popular&page_size=60");
+  const { data } = useApi<{ items: Product[] }>("/catalog/products?in_stock=true&sort=popular&page_size=120");
   const garments = data?.items.filter((p) => p.outfit_slot !== "accessory") ?? [];
   const [productId, setProductId] = useState(params.get("product") ?? "");
   const [photo, setPhoto] = useState<File | null>(null);

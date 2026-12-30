@@ -101,7 +101,7 @@ export const OutfitBuilderPage: React.FC = () => {
     if (!loading) sessionStorage.setItem(DRAFT, JSON.stringify(pieces.map((p) => ({ id: p.product.id, color: p.color, size: p.size }))));
   }, [pieces, loading]);
 
-  const { data: rail } = useApi<{ items: Product[] }>(`/catalog/products?slot=${slot}&gender=${department}&in_stock=true&sort=popular&page_size=60`);
+  const { data: rail } = useApi<{ items: Product[] }>(`/catalog/products?slot=${slot}&gender=${department}&in_stock=true&sort=popular&page_size=120`);
   const options = useMemo(() => rail?.items.filter((p) => p.outfit_slot === slot && canBuy(p, user)) ?? [], [rail, slot, user]);
   const inSlot = (key: string) => pieces.filter((p) => p.product.outfit_slot === key);
   const total = pieces.reduce((sum, p) => sum + variantPrice(p.product, variantOf(p)), 0);

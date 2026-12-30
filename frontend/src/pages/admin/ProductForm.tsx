@@ -110,7 +110,7 @@ export const ProductForm: React.FC<{ product: Product | null; onClose: () => voi
     <form onSubmit={submit}>
       <button type="button" onClick={onClose} className="mb-4 inline-flex items-center gap-2 text-[15px]"><ArrowLeft className="h-4 w-4" /> All products</button>
       <AdminHead title={p ? p.name : "New product"}>
-        <button disabled={busy} className="btn-luxury btn-small">{busy ? "Working…" : "Save product"}</button>
+        <button disabled={busy || !categories} className="btn-luxury btn-small">{busy ? "Working…" : "Save product"}</button>
       </AdminHead>
       {error && <p role="alert" className="mb-5 border-l-2 border-clay bg-clay/5 px-4 py-3 text-clay">{error}</p>}
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">

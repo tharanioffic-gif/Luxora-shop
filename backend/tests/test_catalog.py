@@ -1,4 +1,5 @@
 from conftest import API, product
+from app.models.catalog import Product
 
 
 def _items(client, query):
@@ -61,3 +62,27 @@ def test_newsletter_subscribe_and_unsubscribe(client, db):
     assert client.post(f"{API}/newsletter/unsubscribe?token={row.unsubscribe_token}").status_code == 200
     db.refresh(row)
     assert row.is_active is False
+
+
+def test_extra_demo_products_are_added_once_and_only_to_a_demo_shop(client, db):
+    from app import seed
+    from app.demo_catalogue import rows
+
+    skus = [f"LUX-{row[0]}" for row in rows()]
+    assert len(set(skus)) == 76
+    assert db.query(Product).filter(Product.sku.in_(skus)).count() == 76
+    assert seed.seed_extra_catalogue(db) == 0  # a restart adds nothing
+
+    try:
+        for product in db.query(Product).filter(Product.sku.in_(skus)):
+            db.delete(product)
+        db.flush()
+        first = db.query(Product).filter(Product.sku == "LUX-DRS-001").one()
+        first.sku = "REAL-SHOP-1"
+        db.flush()
+        assert seed.seed_extra_catalogue(db) == 0  # no demo products, so this is a real shop
+        first.sku = "LUX-DRS-001"
+        db.flush()
+        assert seed.seed_extra_catalogue(db) == 76
+    finally:
+        db.rollback()

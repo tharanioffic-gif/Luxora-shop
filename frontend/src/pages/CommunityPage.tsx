@@ -24,7 +24,8 @@ export const CommunityPage: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const single = params.get("post");
   const saved = params.get("view") === "saved";
-  const { user } = useAuth();
+  const { user, loading: signingIn } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [composing, setComposing] = useState(false);
   const query = single ? `?post=${encodeURIComponent(single)}` : saved ? "?saved=true" : "";
@@ -32,6 +33,10 @@ export const CommunityPage: React.FC = () => {
 
   const needUser = () => {
     if (user) return true;
+    if (signingIn) {
+      showToast("Still signing you in. Try again in a moment.", "info");
+      return false;
+    }
     navigate("/login", { state: { from: `/community${single ? `?post=${single}` : ""}` } });
     return false;
   };
@@ -42,7 +47,7 @@ export const CommunityPage: React.FC = () => {
       <PageHead
         title="How you wear it"
         action={
-          <button onClick={() => needUser() && setComposing(true)} className="btn-luxury">
+          <button disabled={signingIn} onClick={() => needUser() && setComposing(true)} className="btn-luxury">
             Share a look
           </button>
         }
@@ -55,7 +60,7 @@ export const CommunityPage: React.FC = () => {
       ) : (
         <div className="mb-8 flex gap-6 text-[15px]">
           <button aria-pressed={!saved} onClick={() => setParams({})} className={`pb-1 ${!saved ? "border-b border-obsidian" : "text-taupe"}`}>Everyone</button>
-          <button aria-pressed={saved} onClick={() => needUser() && setParams({ view: "saved" })} className={`pb-1 ${saved ? "border-b border-obsidian" : "text-taupe"}`}>Saved</button>
+          <button disabled={signingIn} aria-pressed={saved} onClick={() => needUser() && setParams({ view: "saved" })} className={`pb-1 ${saved ? "border-b border-obsidian" : "text-taupe"}`}>Saved</button>
         </div>
       )}
 
@@ -202,7 +207,7 @@ const Post: React.FC<{ post: CommunityPost; open: boolean; needUser: () => boole
 const Compose: React.FC<{ open: boolean; onClose: () => void; onPosted: () => void }> = ({ open, onClose, onPosted }) => {
   const { showToast } = useToast();
   const { busy, run } = useAction();
-  const { data } = useApi<{ items: Product[] }>(open ? "/catalog/products?page_size=60&sort=popular" : null);
+  const { data } = useApi<{ items: Product[] }>(open ? "/catalog/products?page_size=120&sort=popular" : null);
   const empty = { image_url: "", caption: "", style_tag: STYLES[0], occasion: OCCASIONS[0], tagged_product_ids: [] as string[] };
   const [form, setForm] = useState(empty);
   const tagged = data?.items.filter((p) => form.tagged_product_ids.includes(p.id)) ?? [];

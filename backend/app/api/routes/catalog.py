@@ -134,7 +134,7 @@ def list_products(
     slot: Optional[str] = None,
     sort: str = "newest",
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=12, ge=1, le=60),
+    page_size: int = Query(default=12, ge=1, le=120),
     db: Session = Depends(get_db),
 ):
     query = (
